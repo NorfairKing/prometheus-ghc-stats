@@ -37,9 +37,9 @@ pureRtsStatsToSamples labels RTSStats {..} =
               mkTup "ghc_max_mem_in_use_bytes" (Prometheus.GaugeMetricSample . Prometheus.GaugeSample) max_mem_in_use_bytes,
               mkTup "ghc_cumulative_live_bytes" (Prometheus.CounterMetricSample . Prometheus.CounterSample) cumulative_live_bytes,
               mkTup "ghc_copied_bytes" (Prometheus.CounterMetricSample . Prometheus.CounterSample) copied_bytes,
-              mkTup "ghc_par_copied_bytes" (Prometheus.CounterMetricSample . Prometheus.CounterSample) par_copied_bytes,
-              mkTup "ghc_cumulative_par_max_copied_bytes" (Prometheus.CounterMetricSample . Prometheus.CounterSample) cumulative_par_max_copied_bytes,
-              mkTup "ghc_cumulative_par_balanced_copied_bytes" (Prometheus.CounterMetricSample . Prometheus.CounterSample) cumulative_par_balanced_copied_bytes,
+              mkParTup "ghc_par_copied_bytes" (Prometheus.CounterMetricSample . Prometheus.CounterSample) par_copied_bytes,
+              mkParTup "ghc_cumulative_par_max_copied_bytes" (Prometheus.CounterMetricSample . Prometheus.CounterSample) cumulative_par_max_copied_bytes,
+              mkParTup "ghc_cumulative_par_balanced_copied_bytes" (Prometheus.CounterMetricSample . Prometheus.CounterSample) cumulative_par_balanced_copied_bytes,
               mkTup "ghc_init_cpu_ns" (Prometheus.CounterMetricSample . Prometheus.CounterSample) init_cpu_ns,
               mkTup "ghc_init_elapsed_ns" (Prometheus.CounterMetricSample . Prometheus.CounterSample) init_elapsed_ns,
               mkTup "ghc_mutator_cpu_ns" (Prometheus.CounterMetricSample . Prometheus.CounterSample) mutator_cpu_ns,
@@ -64,8 +64,8 @@ pureRtsStatsToSamples labels RTSStats {..} =
               mkTup "ghc_gcdetails_slop_bytes" (Prometheus.GaugeMetricSample . Prometheus.GaugeSample) gcdetails_slop_bytes,
               mkTup "ghc_gcdetails_mem_in_use_bytes" (Prometheus.GaugeMetricSample . Prometheus.GaugeSample) gcdetails_mem_in_use_bytes,
               mkTup "ghc_gcdetails_copied_bytes" (Prometheus.GaugeMetricSample . Prometheus.GaugeSample) gcdetails_copied_bytes,
-              mkTup "ghc_gcdetails_par_max_copied_bytes" (Prometheus.GaugeMetricSample . Prometheus.GaugeSample) gcdetails_par_max_copied_bytes,
-              mkTup "ghc_gcdetails_par_balanced_copied_bytes" (Prometheus.GaugeMetricSample . Prometheus.GaugeSample) gcdetails_par_balanced_copied_bytes,
+              mkParTup "ghc_gcdetails_par_max_copied_bytes" (Prometheus.GaugeMetricSample . Prometheus.GaugeSample) gcdetails_par_max_copied_bytes,
+              mkParTup "ghc_gcdetails_par_balanced_copied_bytes" (Prometheus.GaugeMetricSample . Prometheus.GaugeSample) gcdetails_par_balanced_copied_bytes,
               mkTup "ghc_gcdetails_block_fragmentation_bytes" (Prometheus.GaugeMetricSample . Prometheus.GaugeSample) gcdetails_block_fragmentation_bytes,
               mkTup "ghc_gcdetails_sync_elapsed_ns" (Prometheus.GaugeMetricSample . Prometheus.GaugeSample) gcdetails_sync_elapsed_ns,
               mkTup "ghc_gcdetails_cpu_ns" (Prometheus.GaugeMetricSample . Prometheus.GaugeSample) gcdetails_cpu_ns,
@@ -74,5 +74,6 @@ pureRtsStatsToSamples labels RTSStats {..} =
               mkNonmovingTup "ghc_gcdetails_nonmoving_gc_sync_elapsed_ns" (Prometheus.GaugeMetricSample . Prometheus.GaugeSample) gcdetails_nonmoving_gc_sync_elapsed_ns
             ]
   where
+    mkParTup name typ sample = if par_copied_bytes == 0 then Nothing else mkTup name typ sample
     mkNonmovingTup name typ sample = if nonmoving_gc_cpu_ns == 0 then Nothing else mkTup name typ sample
     mkTup name typ sample = Just (Prometheus.MetricId name labels, typ (fromIntegral sample))
